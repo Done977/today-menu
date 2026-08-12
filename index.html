@@ -642,11 +642,19 @@ const CATEGORY_EMOJI = { '素菜':'🥬', '荤菜':'🍖', '汤':'🍜', '主食
 const HOT_DISHES = new Set(['番茄炒蛋','可乐鸡翅','红烧肉','酸辣土豆丝','麻婆豆腐','糖醋里脊','鱼香肉丝','蒜蓉西兰花','蛋炒饭','红烧排骨']);
 
 function foodArtHTML(name, category) {
-  const emoji = FOOD_EMOJI[name] || CATEGORY_EMOJI[category] || '🍽️';
-  const bgClass = (FOOD_EMOJI[name] ? `bg-${name}` : `bg-default-${category}`) || 'bg-default-素菜';
-  const isHot = HOT_DISHES.has(name);
-  const steam = isHot ? '<span class="steam">♨️</span><span class="steam">♨️</span>' : '';
-  return `<div class="food-art ${bgClass}">${steam}<span class="food-emoji">${emoji}</span></div>`;
+  // If this is a preset dish with a real photo, use it with fallback
+  if (FOOD_EMOJI[name]) {
+    const bgClass = `bg-${name}`;
+    const emoji = FOOD_EMOJI[name];
+    return `<img src="images/${encodeURIComponent(name)}.jpg" alt="${name}" loading="lazy"
+      onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"
+      style="width:100%;height:100%;object-fit:cover">
+      <div class="food-art ${bgClass}" style="display:none"><span class="food-emoji">${emoji}</span></div>`;
+  }
+  // Custom recipes: CSS food art
+  const emoji = CATEGORY_EMOJI[category] || '🍽️';
+  const bgClass = `bg-default-${category}` || 'bg-default-素菜';
+  return `<div class="food-art ${bgClass}"><span class="food-emoji">${emoji}</span></div>`;
 }
 
 // ====== Data Store ======
