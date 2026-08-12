@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>今日菜单 · 厨房小帮手</title>
+<style>
+/* ====== CSS Variables ====== */
+:root {
+  --orange-50: #fff8f0;
+  --orange-100: #ffecd6;
+  --orange-200: #ffd9b3;
+  --orange-300: #ffc180;
+  --orange-400: #ffa94d;
+  --orange-500: #ff8c1a;
+  --orange-600: #e67300;
+  --orange-700: #cc6600;
+  --orange-800: #994d00;
+  --red-tag: #e8553d;
+  --green-tag: #4caf84;
+  --blue-tag: #5b9bd5;
+  --purple-tag: #9b7ec4;
+  --gold-tag: #d4a017;
+  --bg: #fef9f2;
+  --card-bg: #ffffff;
+  --text: #3d2e1c;
+  --text-secondary: #8c7b6d;
+  --text-light: #b8a594;
+  --border: #f0e4d4;
+  --shadow: 0 2px 12px rgba(120, 80, 30, 0.08);
+  --shadow-hover: 0 4px 20px rgba(120, 80, 30, 0.14);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-xs: 8px;
+  --tab-height: 64px;
+  --header-height: 56px;
+}
+
+/* ====== Reset & Base ====== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  background: #f5e6d3;
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 480px;
+  background: var(--bg);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  box-shadow: 0 0 40px rgba(100, 60, 20, 0.1);
+}
+
+/* ====== Header ====== */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: linear-gradient(135deg, #ff8c1a 0%, #ffa94d 50%, #ff8c1a 100%);
+  color: #fff;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-height);
+  box-shadow: 0 2px 12px rgba(255, 140, 26, 0.3);
+}
+.app-header h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.app-header h1 .icon { font-size: 1.4rem; }
+.header-actions { display: flex; gap: 6px; }
+
+/* ====== Icon Button ====== */
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 50%; border: none;
+  background: rgba(255,255,255,0.2); color: #fff; font-size: 1.1rem;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.icon-btn:hover { background: rgba(255,255,255,0.35); }
+.icon-btn:active { transform: scale(0.92); }
+
+/* ====== Main Content Area ====== */
+.main-content {
+  padding: 16px 16px calc(var(--tab-height) + 24px) 16px;
+  min-height: calc(100vh - var(--header-height));
+}
+
+/* ====== Page Containers ====== */
+.page { display: none; }
+.page.active { display: block; animation: fadeSlideIn 0.3s ease; }
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ====== Bottom Tab Bar ====== */
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  height: var(--tab-height);
+  background: #fff;
+  display: flex;
+  border-top: 1px solid var(--border);
+  z-index: 100;
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.05);
+}
+.tab-item {
+  flex: 1; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; cursor: pointer; color: var(--text-light);
+  transition: all 0.2s; gap: 3px; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab-item .tab-icon { font-size: 1.35rem; line-height: 1; }
+.tab-item .tab-label { font-size: 0.7rem; font-weight: 500; }
+.tab-item.active { color: var(--orange-500); }
+.tab-item:active { transform: scale(0.93); }
+
+/* ====== Cards ====== */
+.card {
+  background: var(--card-bg);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transition: all 0.25s;
+  border: 1px solid var(--border);
+}
+.card:hover { box-shadow: var(--shadow-hover); }
+
+.recipe-card {
+  display: flex;
+  margin-bottom: 12px;
+  cursor: pointer;
+  position: relative;
+}
+.recipe-card .card-img {
+  width: 110px; min-width: 110px; height: 110px;
+  position: relative; overflow: hidden;
+}
+.recipe-card .card-img img,
+.recipe-card .card-img svg {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.recipe-card .card-body {
+  flex: 1; padding: 12px 14px;
+  display: flex; flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+}
+.recipe-card .card-title {
+  font-size: 0.95rem; font-weight: 600; color: var(--text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.recipe-card .card-meta {
+  font-size: 0.75rem; color: var(--text-secondary);
+  display: flex; gap: 10px; flex-wrap: wrap;
+}
+.recipe-card .card-ingredients {
+  font-size: 0.72rem; color: var(--text-light);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+/* Category Tag */
+.cat-tag {
+  position: absolute; top: 8px; left: 8px; z-index: 2;
+  font-size: 0.65rem; padding: 3px 8px; border-radius: 20px;
+  color: #fff; font-weight: 600; letter-spacing: 0.5px;
+  backdrop-filter: blur(4px);
+}
+.cat-素菜 { background: var(--green-tag); }
+.cat-荤菜 { background: var(--red-tag); }
+.cat-汤 { background: var(--blue-tag); }
+.cat-主食 { background: var(--gold-tag); }
+.cat-凉菜 { background: var(--purple-tag); }
+
+/* Difficulty Badge */
+.diff-badge {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  font-size: 0.6rem; padding: 2px 7px; border-radius: 10px;
+  background: rgba(255,255,255,0.85); color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* ====== Buttons ====== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 6px; padding: 10px 20px; border-radius: 24px; border: none;
+  font-size: 0.875rem; font-weight: 600; cursor: pointer;
+  transition: all 0.2s; -webkit-tap-highlight-color: transparent;
+}
+.btn:active { transform: scale(0.95); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--orange-500), var(--orange-600));
+  color: #fff; box-shadow: 0 3px 12px rgba(255, 140, 26, 0.35);
+}
+.btn-primary:hover { box-shadow: 0 4px 16px rgba(255, 140, 26, 0.45); }
+.btn-outline {
+  background: #fff; color: var(--orange-600);
+  border: 2px solid var(--orange-300);
+}
+.btn-sm { padding: 6px 14px; font-size: 0.78rem; border-radius: 16px; }
+.btn-block { width: 100%; }
+.btn-danger { background: #e8553d; color: #fff; }
+
+/* ====== Random Page ====== */
+.random-controls {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+}
+.filter-chip {
+  padding: 6px 14px; border-radius: 20px; font-size: 0.78rem;
+  border: 1.5px solid var(--border); background: #fff;
+  color: var(--text-secondary); cursor: pointer; font-weight: 500;
+  transition: all 0.2s; -webkit-tap-highlight-color: transparent;
+}
+.filter-chip.active {
+  background: var(--orange-100); border-color: var(--orange-400);
+  color: var(--orange-700); font-weight: 600;
+}
+.random-result { display: flex; flex-direction: column; gap: 12px; }
+.random-actions { display: flex; gap: 10px; margin-top: 16px; }
+
+/* ====== Menu Page ====== */
+.menu-section { margin-bottom: 20px; }
+.menu-section h3 {
+  font-size: 0.9rem; color: var(--text-secondary);
+  margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+}
+.menu-recipe-item {
+  display: flex; align-items: center; padding: 10px 12px;
+  background: #fff; border-radius: var(--radius-xs);
+  margin-bottom: 6px; border: 1px solid var(--border); gap: 10px;
+}
+.menu-recipe-item .remove-btn {
+  width: 24px; height: 24px; border-radius: 50%; border: none;
+  background: #fee; color: #e8553d; cursor: pointer; font-size: 0.8rem;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+.shopping-list {
+  background: #fffbf5; border-radius: var(--radius);
+  padding: 16px; border: 1px dashed var(--orange-300);
+}
+.shopping-list h3 { color: var(--orange-700); }
+.shopping-item {
+  display: flex; align-items: center; padding: 6px 0;
+  border-bottom: 1px dotted var(--orange-100); font-size: 0.85rem;
+  gap: 8px;
+}
+.shopping-item:last-child { border-bottom: none; }
+.shopping-item input[type="checkbox"] { accent-color: var(--orange-500); width: 16px; height: 16px; }
+.shopping-item .qty { color: var(--orange-600); font-weight: 600; font-size: 0.75rem; }
+
+/* ====== Share Page ====== */
+.share-page { padding: 24px 20px; text-align: center; }
+.share-card {
+  background: linear-gradient(145deg, #fffef9 0%, #fff8ed 100%);
+  border: 2px solid var(--orange-200); border-radius: 20px;
+  padding: 28px 20px; box-shadow: 0 8px 32px rgba(200, 120, 40, 0.15);
+}
+.share-card .share-title {
+  font-size: 1.4rem; font-weight: 700; color: var(--orange-700);
+  margin-bottom: 4px;
+}
+.share-card .share-date {
+  font-size: 0.8rem; color: var(--text-light); margin-bottom: 20px;
+}
+.share-dish-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.share-dish {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+  background: #fff; border-radius: 12px; border: 1px solid var(--orange-100);
+}
+.share-dish .dish-img {
+  width: 48px; height: 48px; border-radius: 10px; overflow: hidden; flex-shrink: 0;
+}
+.share-dish .dish-img img,
+.share-dish .dish-img svg { width: 100%; height: 100%; object-fit: cover; }
+.share-dish .dish-info { text-align: left; }
+.share-dish .dish-name { font-weight: 600; font-size: 0.9rem; }
+.share-dish .dish-cat { font-size: 0.7rem; color: var(--text-light); }
+.share-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.share-footer { margin-top: 16px; font-size: 0.75rem; color: var(--text-light); }
+
+/* ====== Modal ====== */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+  z-index: 200; display: flex; align-items: flex-end; justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal-sheet {
+  width: 100%; max-width: 480px; background: #fff;
+  border-radius: 20px 20px 0 0; padding: 20px 20px 32px;
+  max-height: 85vh; overflow-y: auto;
+  animation: slideUp 0.3s ease;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.modal-sheet h2 {
+  font-size: 1.15rem; margin-bottom: 16px; color: var(--text);
+  text-align: center;
+}
+.form-group { margin-bottom: 14px; }
+.form-group label {
+  display: block; font-size: 0.8rem; font-weight: 600;
+  color: var(--text-secondary); margin-bottom: 5px;
+}
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 10px 14px; border: 1.5px solid var(--border);
+  border-radius: var(--radius-xs); font-size: 0.9rem; font-family: inherit;
+  transition: border-color 0.2s; background: #fefefe;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  outline: none; border-color: var(--orange-400);
+}
+.form-group textarea { resize: vertical; min-height: 60px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.modal-actions .btn { flex: 1; }
+
+/* ====== Empty State ====== */
+.empty-state {
+  text-align: center; padding: 48px 20px; color: var(--text-light);
+}
+.empty-state .empty-icon { font-size: 3.5rem; margin-bottom: 12px; }
+.empty-state p { font-size: 0.9rem; }
+
+/* ====== Toast ====== */
+.toast {
+  position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+  background: var(--text); color: #fff; padding: 10px 24px;
+  border-radius: 24px; font-size: 0.85rem; z-index: 300;
+  animation: toastIn 0.3s ease; pointer-events: none;
+  white-space: nowrap;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+/* ====== FAB ====== */
+.fab {
+  position: fixed; bottom: calc(var(--tab-height) + 20px); right: calc(50% - 220px);
+  width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--orange-500), var(--orange-600));
+  color: #fff; border: none; font-size: 1.5rem; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(255, 140, 26, 0.4); z-index: 90;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+@media (max-width: 480px) {
+  .fab { right: 12px; }
+}
+.fab:active { transform: scale(0.9); }
+
+/* ====== Search Bar ====== */
+.search-bar {
+  display: flex; gap: 8px; margin-bottom: 14px;
+}
+.search-bar input {
+  flex: 1; padding: 10px 14px; border: 1.5px solid var(--border);
+  border-radius: 24px; font-size: 0.85rem; background: #fff;
+  font-family: inherit;
+}
+.search-bar input:focus { outline: none; border-color: var(--orange-400); }
+.search-bar select {
+  padding: 10px 12px; border: 1.5px solid var(--border);
+  border-radius: 24px; font-size: 0.82rem; background: #fff;
+  font-family: inherit; color: var(--text-secondary);
+}
+
+/* ====== Menu Checkbox Row ====== */
+.check-section { margin-bottom: 16px; }
+.check-recipe {
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+  background: #fff; border-radius: var(--radius-xs); margin-bottom: 6px;
+  border: 1px solid var(--border); cursor: pointer;
+}
+.check-recipe input { accent-color: var(--orange-500); width: 17px; height: 17px; }
+.check-recipe .info { flex: 1; min-width: 0; }
+.check-recipe .name { font-weight: 600; font-size: 0.88rem; }
+.check-recipe .meta { font-size: 0.7rem; color: var(--text-light); }
+
+/* ====== Scrollbar ====== */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--orange-200); border-radius: 4px; }
+
+/* ====== Share View Overrides (no header/tabs) ====== */
+.share-view .tab-bar { display: none !important; }
+.share-view .app-header { background: linear-gradient(135deg, #ff8c1a, #e67300); }
+.share-view .fab { display: none !important; }
+.share-view .main-content { padding-bottom: 24px; }
+
+/* ====== Quick Import Button ====== */
+.quick-import-section {
+  background: linear-gradient(135deg, #fff8f0, #ffecd6);
+  border-radius: var(--radius); padding: 16px; text-align: center;
+  margin-top: 12px; border: 1px dashed var(--orange-300);
+}
+.quick-import-section p { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 10px; }
+
+/* ====== Ripple-like selection highlight ====== */
+.menu-recipe-item.selected {
+  background: #fff8f0; border-color: var(--orange-300);
+}
+</style>
+</head>
+<body>
+
+<div class="app-container" id="appContainer">
+
+  <!-- ====== Header ====== -->
+  <header class="app-header">
+    <h1><span class="icon">🍳</span>今日菜单</h1>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="showShareImportDialog()" title="导入分享菜单">📥</button>
+    </div>
+  </header>
+
+  <!-- ====== Main Content ====== -->
+  <div class="main-content">
+
+    <!-- ====== Page 1: Recipe Library ====== -->
+    <div class="page active" id="page-recipes">
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="🔍 搜索菜谱..." oninput="renderRecipes()">
+        <select id="filterCategory" onchange="renderRecipes()">
+          <option value="全部">全部分类</option>
+          <option value="素菜">素菜</option>
+          <option value="荤菜">荤菜</option>
+          <option value="汤">汤</option>
+          <option value="主食">主食</option>
+          <option value="凉菜">凉菜</option>
+        </select>
+      </div>
+      <div id="recipeList"></div>
+      <div class="empty-state" id="recipeEmpty" style="display:none">
+        <div class="empty-icon">📖</div>
+        <p>还没有菜谱，点击下方 + 添加</p>
+      </div>
+      <div class="quick-import-section" id="quickImportSection" style="display:none">
+        <p>💡 首次使用？</p>
+        <button class="btn btn-outline btn-sm" onclick="importPresetRecipes()">一键导入 12 道预设菜谱</button>
+      </div>
+    </div>
+
+    <!-- ====== Page 2: Random Picker ====== -->
+    <div class="page" id="page-random">
+      <div class="random-controls" id="randomFilters"></div>
+      <button class="btn btn-primary btn-block" onclick="randomPick()" style="margin-bottom:16px">
+        🎲 随机抽取 3 道菜
+      </button>
+      <div class="random-result" id="randomResult"></div>
+      <div class="random-actions" id="randomActions" style="display:none">
+        <button class="btn btn-outline btn-sm" onclick="addAllRandomToMenu()">📋 全部加入菜单</button>
+        <button class="btn btn-outline btn-sm" onclick="randomPick()">🔄 再抽一次</button>
+      </div>
+    </div>
+
+    <!-- ====== Page 3: Today's Menu ====== -->
+    <div class="page" id="page-menu">
+      <div class="menu-section">
+        <h3>📝 勾选菜品生成今日菜单</h3>
+        <div id="menuCheckList"></div>
+        <div class="empty-state" id="menuCheckEmpty" style="display:none">
+          <div class="empty-icon">🍽️</div>
+          <p>先去菜谱库添加菜品吧</p>
+        </div>
+      </div>
+      <div class="menu-section" id="menuSelectedSection" style="display:none">
+        <h3>✅ 已选菜品 (<span id="menuCount">0</span>)</h3>
+        <div id="menuSelectedList"></div>
+      </div>
+      <div class="shopping-list" id="shoppingListSection" style="display:none">
+        <h3>🛒 食材购物清单</h3>
+        <div id="shoppingList"></div>
+      </div>
+      <div id="menuActions" style="display:none; margin-top:16px; display:flex; gap:10px;">
+        <button class="btn btn-primary" onclick="generateShareLink()">🔗 生成分享链接</button>
+        <button class="btn btn-outline" onclick="clearMenu()">清空菜单</button>
+      </div>
+    </div>
+
+    <!-- ====== Page 4: Share View ====== -->
+    <div class="page" id="page-share">
+      <div class="share-page">
+        <div class="share-card" id="shareCard"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ====== Floating Action Button ====== -->
+  <button class="fab" id="fabAdd" onclick="openAddRecipeModal()" title="添加菜谱">+</button>
+
+  <!-- ====== Tab Bar ====== -->
+  <nav class="tab-bar" id="tabBar">
+    <div class="tab-item active" data-tab="recipes" onclick="switchTab('recipes')">
+      <span class="tab-icon">📖</span><span class="tab-label">菜谱</span>
+    </div>
+    <div class="tab-item" data-tab="random" onclick="switchTab('random')">
+      <span class="tab-icon">🎲</span><span class="tab-label">随机</span>
+    </div>
+    <div class="tab-item" data-tab="menu" onclick="switchTab('menu')">
+      <span class="tab-icon">📋</span><span class="tab-label">今日菜单</span>
+    </div>
+  </nav>
+
+</div>
+
+<!-- ====== Add/Edit Recipe Modal ====== -->
+<div class="modal-overlay" id="recipeModal" style="display:none" onclick="if(event.target===this)closeModal()">
+  <div class="modal-sheet">
+    <h2 id="modalTitle">添加菜谱</h2>
+    <input type="hidden" id="editRecipeId">
+    <div class="form-group">
+      <label>菜名 *</label>
+      <input type="text" id="recipeName" placeholder="输入菜名" maxlength="30">
+    </div>
+    <div class="form-group">
+      <label>分类 *</label>
+      <select id="recipeCategory">
+        <option value="素菜">素菜</option><option value="荤菜">荤菜</option>
+        <option value="汤">汤</option><option value="主食">主食</option><option value="凉菜">凉菜</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>难度</label>
+      <select id="recipeDifficulty">
+        <option value="⭐">⭐ 简单</option><option value="⭐⭐">⭐⭐ 中等</option><option value="⭐⭐⭐">⭐⭐⭐ 困难</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>食材清单 *（每行一个，格式：食材名 数量）</label>
+      <textarea id="recipeIngredients" placeholder="番茄 2个&#10;鸡蛋 3个&#10;葱花 适量" rows="4"></textarea>
+    </div>
+    <div class="form-group">
+      <label>做法步骤（可选）</label>
+      <textarea id="recipeSteps" placeholder="1. 准备食材&#10;2. ..." rows="3"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveRecipe()">💾 保存</button>
+    </div>
+    <button class="btn btn-danger btn-sm btn-block" id="modalDeleteBtn" style="margin-top:10px;display:none" onclick="deleteRecipeFromModal()">🗑 删除此菜谱</button>
+  </div>
+</div>
+
+<!-- ====== Share Import Dialog ====== -->
+<div class="modal-overlay" id="shareImportModal" style="display:none" onclick="if(event.target===this)closeShareImport()">
+  <div class="modal-sheet">
+    <h2>📥 导入分享菜单</h2>
+    <div class="form-group">
+      <label>粘贴分享链接或编码</label>
+      <textarea id="shareImportText" placeholder="粘贴好友分享的链接或 base64 编码..." rows="3"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeShareImport()">取消</button>
+      <button class="btn btn-primary" onclick="importSharedMenu()">📥 导入查看</button>
+    </div>
+  </div>
+</div>
+
+<!-- ====== Toast Container ====== -->
+<div id="toast" class="toast" style="display:none"></div>
+
+<script>
+// =============================================================================
+// 今日菜单小程序 - Complete Application Logic
+// =============================================================================
+
+// ====== SVG Food Illustrations ======
+// Each dish gets a unique, recognizable SVG illustration
+const FOOD_SVGS = {
+  '番茄炒蛋': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="200" fill="#FFF5E6"/>
+    <ellipse cx="100" cy="130" rx="88" ry="70" fill="#F5E1C4"/><ellipse cx="100" cy="135" rx="78" ry="60" fill="#FFF0D0"/>
+    <circle cx="55" cy="110" r="38" fill="#E8453C"/><circle cx="58" cy="108" r="35" fill="#F0554A"/><circle cx="50" cy="105" r="28" fill="#F56559"/>
+    <circle cx="145" cy="115" r="36" fill="#E8453C"/><circle cx="142" cy="113" r="33" fill="#F0554A"/><circle cx="148" cy="110" r="26" fill="#F56559"/>
+    <ellipse cx="95" cy="145" rx="25" ry="15" fill="#FFD700"/><ellipse cx="105" cy="150" rx="22" ry="12" fill="#FFE44D"/>
+    <ellipse cx="70" cy="160" rx="20" ry="12" fill="#FFD700"/><ellipse cx="120" cy="158" rx="18" ry="10" fill="#FFE44D"/>
+    <ellipse cx="80" cy="100" rx="12" ry="8" fill="#FFE44D" opacity="0.8"/>
+    <circle cx="100" cy="90" r="3" fill="#90C695" opacity="0.6"/><circle cx="70" cy="95" r="2.5" fill="#90C695" opacity="0.6"/><circle cx="130" cy="98" r="2" fill="#90C695" opacity="0.6"/>
+  </svg>`,
+  '可乐鸡翅': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="200" fill="#3D1C02"/>
+    <ellipse cx="100" cy="130" rx="90" ry="68" fill="#2A1000"/><ellipse cx="100" cy="135" rx="82" ry="58" fill="#4A2510"/>
+    <path d="M45 100 Q55 70 75 65 Q85 62 90 70" stroke="#8B4513" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <path d="M40 105 Q50 80 70 68" stroke="#6B3410" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M120 62 Q130 55 145 60 Q155 65 152 80" stroke="#8B4513" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <path d="M125 65 Q135 58 145 62" stroke="#6B3410" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M155 75 Q165 85 160 105" stroke="#8B4513" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <path d="M158 80 Q163 90 158 100" stroke="#6B3410" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M85 55 Q90 45 100 48 Q110 50 105 58" stroke="#8B4513" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <ellipse cx="100" cy="145" rx="55" ry="30" fill="#5C2D10" opacity="0.5"/>
+    <circle cx="75" cy="130" r="4" fill="#FFD700" opacity="0.3"/><circle cx="120" cy="140" r="5" fill="#FFD700" opacity="0.25"/><circle cx="95" cy="125" r="3" fill="#FFD700" opacity="0.3"/>
+  </svg>`,
+  '红烧肉': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="200" fill="#4A1A00"/>
+    <ellipse cx="100" cy="128" rx="85" ry="65" fill="#3D1400"/><ellipse cx="100" cy="130" rx="78" ry="58" fill="#6B2F10"/>
+    <rect x="45" y="90" width="32" height="26" rx="6" fill="#8B3A15"/><rect x="48" y="92" width="28" height="22" rx="5" fill="#A0522D"/><rect x="50" y="94" width="24" height="18" rx="4" fill="#C4713B"/>
+    <rect x="85" y="82" width="34" height="28" rx="6" fill="#8B3A15"/><rect x="88" y="84" width="30" height="24" rx="5" fill="#A0522D"/><rect x="90" y="86" width="26" height="20" rx="4" fill="#C4713B"/>
+    <rect x="125" y="88" width="30" height="26" rx="6" fill="#8B3A15"/><rect x="128" y="90" width="26" height="22" rx="5" fill="#A0522D"/>
+    <rect x="60" y="132" width="30" height="24" rx="6" fill="#7A3010"/><rect x="110" y="128" width="32" height="26" rx="6" fill="#7A3010"/>
+    <rect x="75" y="110" width="28" height="24" rx="6" fill="#954A20"/>
+    <ellipse cx="100" cy="150" rx="45" ry="18" fill="#3D1400" opacity="0.4"/>
+  </svg>`,
+  '酸辣土豆丝': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="200" fill="#FFF8E8"/>
+    <ellipse cx="100" cy="125" rx="85" ry="62" fill="#F5ECD7"/><ellipse cx="100" cy="128" rx="78" ry="55" fill="#FFFDF5"/>
+    <line x1="30" y1="90" x2="170" y2="100" stroke="#E8D5A0" stroke-width="3" stroke-linecap="round"/>
+    <line x1="28" y1="105" x2="172" y2="98" stroke="#F0DDA8" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="32" y1="115" x2="168" y2="120" stroke="#E8D5A0" stroke-width="3" stroke-linecap="round"/>
+    <line x1="25" y1="125" x2="175" y2="130" stroke="#F0DDA8" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="30" y1="138" x2="170" y2="135" stroke="#E8D5A0" stroke-width="3" stroke-linecap="round"/>
+    <line x1="35" y1="148" x2="165" y2="150" stroke="#F0DDA8" stroke-width="2.5" stroke-linecap="round"/>
+    <line x1="28" y1="158" x2="172" y2="155" stroke="#E8D5A0" stroke-width="2" stroke-linecap="round"/>
+    <line x1="40" y1="100" x2="150" y2="108" stroke="#D4C490" stroke-width="2" stroke-linecap="round"/>
+    <line x1="45" y1="130" x2="155" y2="122" stroke="#D4C490" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="50" cy="105" r="4" fill="#E8453C" opacity="0.7"/><circle cx="130" cy="118" r="5" fill="#E8453C" opacity="0.6"/>
+    <circle cx="90" cy="140" r="3.5" fill="#E8453C" opacity="0.7"/><circle cx="155" cy="108" r="3" fill="#E8453C" opacity="0.5"/>
+    <circle cx="65" cy="155" r="3" fill="#90C695" opacity="0.5"/><circle cx="140" cy="148" r="3.5" fill="#90C695" opacity="0.5"/>
+  </svg>`,
+  '麻婆豆腐': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="200" fill="#8B1A1A"/>
+    <ellipse cx="100" cy="125" rx="85" ry="60" fill="#6B1010"/><ellipse cx="100" cy="128" rx="78" ry="55" fill="#A02020"/>
+    <rect x="42" y="80" width="36" height="36" rx="4" fill="#F5F0E0"/><rect x="45" y="83" width="30" height="30" rx="3" fill="#FFFEF5"/>
+    <rect x="82" y="72" width="36" height="36" rx="4" fill="#F5F0E0"/><rect x="85" y="75" width="30" height="30" rx="3" fill="#FFFEF5"/>
+    <rect x="122" y="78" width="36" height="36" rx="4" fill="#F5F0E0"/><rect x="125" y="81" width="30" height="30" rx="3" fill="#FFFEF5"/>
+    <rect x="62" y="118" width="36" height="36" rx="4" fill="#F0EBD8"/><rect x="65" y="121" width="30" height="30" rx="3" fill="#FFFEF5"/>
+    <rect x="102" y="112" width="36" height="36" rx="4" fill="#F0EBD8"/><rect x="105" y="115" width="30" height="30" rx="3" fill="#FFFEF5"/>
+    <circle cx="95" cy="105" r="6" fill="#8B0000" opacity="0.6"/><circle cx="75" cy="145" r="5" fill="#8B0000" opacity="0.5"/>
+    <circle cx="140" cy="140" r="4" fill="#8B0000" opacity="0.5"/><circle cx="120" cy="100" r="7" fill="#8B0000" opacity="0.55"/>
+    <circle cx="55" cy="125" r="3" fill="#90C695" opacity="0.5"/><circle cx="150" cy="110" r="4" fill="#90C695" opacity="0.4"/>
+  </svg>`,
+  '糖醋里脊': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="200" fill="#FFF0E0"/>
+    <ellipse cx="100" cy="130" rx="85" ry="62" fill="#F5E6D0"/><ellipse cx="100" cy="132" rx="78" ry="55" fill="#FFFEF5"/>
+    <rect x="35" y="95" width="50" height="16" rx="8" fill="#D4953A"/><rect x="35" y="98" width="50" height="12" rx="6" fill="#E8A840"/>
+    <rect x="90" y="88" width="55" height="16" rx="8" fill="#D4953A"/><rect x="90" y="91" width="55" height="12" rx="6" fill="#E8A840"/>
+    <rect x="50" y="120" width="45" height="16" rx="8" fill="#D4953A"/><rect x="50" y="123" width="45" height="12" rx="6" fill="#E8A840"/>
+    <rect x="105" y="115" width="48" height="16" rx="8" fill="#D4953A"/><rect x="105" y="118" width="48" height="12" rx="6" fill="#E8A840"/>
+    <rect x="65" y="145" width="42" height="14" rx="7" fill="#D4953A"/><rect x="65" y="147" width="42" height="10" rx="5" fill="#E8A840"/>
+    <rect x="30" y="110" width="35" height="14" rx="7" fill="#C48830"/><rect x="118" y="140" width="38" height="14" rx="7" fill="#C48830"/>
+    <circle cx="80" cy="105" r="3" fill="#FFF" opacity="0.4"/><circle cx="120" cy="100" r="3.5" fill="#FFF" opacity="0.35"/>
+    <circle cx="100" cy="140" r="2.5" fill="#FFF" opacity="0.3"/>
+  </svg>`,
+  '鱼香肉丝': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="200" fill="#FFF5E6"/>
+    <ellipse cx="100" cy="125" rx="85" ry="62" fill="#F5E8D0"/><ellipse cx="100" cy="128" rx="78" ry="55" fill="#FFFDF5"/>
+    <line x1="30" y1="95" x2="170" y2="100" stroke="#C4956A" stroke-width="4" stroke-linecap="round"/>
+    <line x1="28" y1="108" x2="172" y2="105" stroke="#D4A575" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="32" y1="118" x2="168" y2="122" stroke="#C4956A" stroke-width="4" stroke-linecap="round"/>
+    <line x1="25" y1="130" x2="175" y2="128" stroke="#D4A575" stroke-width="3.5" stroke-linecap="round"/>
+    <line x1="30" y1="140" x2="170" y2="142" stroke="#C4956A" stroke-width="4" stroke-linecap="round"/>
+    <line x1="35" y1="150" x2="165" y2="148" stroke="#D4A575" stroke-width="3" stroke-linecap="round"/>
+    <line x1="28" y1="160" x2="172" y2="158" stroke="#C4956A" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="55" cy="102" r="5" fill="#E8453C" opacity="0.6"/><circle cx="145" cy="115" r="6" fill="#E8453C" opacity="0.55"/>
+    <circle cx="85" cy="135" r="4" fill="#5B9BD5" opacity="0.5"/><circle cx="130" cy="145" r="5" fill="#5B9BD5" opacity="0.45"/>
+    <circle cx="100" cy="110" r="4.5" fill="#90C695" opacity="0.5"/><circle cx="70" cy="155" r="4" fill="#E8453C" opacity="0.5"/>
+  </svg>`,
+  '蒜蓉西兰花': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="200" fill="#F0F8F0"/>
+    <ellipse cx="100" cy="135" rx="85" ry="60" fill="#E8F0E0"/>
+    <circle cx="55" cy="95" r="20" fill="#3A7D3A"/><circle cx="55" cy="88" r="14" fill="#4A8D3A"/><circle cx="55" cy="80" r="11" fill="#5A9D4A"/><circle cx="50" cy="85" r="10" fill="#4A9540"/><circle cx="60" cy="82" r="9" fill="#5AA04A"/>
+    <circle cx="100" cy="80" r="22" fill="#3A7D3A"/><circle cx="100" cy="72" r="16" fill="#4A8D3A"/><circle cx="100" cy="65" r="13" fill="#5A9D4A"/><circle cx="92" cy="70" r="11" fill="#4A9540"/><circle cx="108" cy="68" r="10" fill="#5AA04A"/>
+    <circle cx="145" cy="90" r="20" fill="#3A7D3A"/><circle cx="145" cy="83" r="14" fill="#4A8D3A"/><circle cx="145" cy="75" r="11" fill="#5A9D4A"/><circle cx="138" cy="80" r="10" fill="#4A9540"/><circle cx="152" cy="78" r="9" fill="#5AA04A"/>
+    <rect x="60" y="110" width="8" height="35" rx="4" fill="#6BAA50"/><rect x="96" y="105" width="8" height="38" rx="4" fill="#6BAA50"/><rect x="130" y="108" width="8" height="35" rx="4" fill="#6BAA50"/>
+    <circle cx="75" cy="125" r="5" fill="#FFE8C0" opacity="0.7"/><circle cx="110" cy="135" r="4.5" fill="#FFE8C0" opacity="0.6"/><circle cx="140" cy="118" r="4" fill="#FFE8C0" opacity="0.65"/>
+  </svg>`,
+  '紫菜蛋花汤': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="200" fill="#F5F0E8"/>
+    <ellipse cx="100" cy="125" rx="80" ry="55" fill="#3A2A40"/><ellipse cx="100" cy="128" rx="72" ry="48" fill="#4A3550"/>
+    <ellipse cx="100" cy="130" rx="60" ry="38" fill="#5A4058" opacity="0.7"/>
+    <ellipse cx="75" cy="110" rx="18" ry="12" fill="#FFD700"/><ellipse cx="78" cy="108" rx="15" ry="10" fill="#FFE44D"/>
+    <ellipse cx="120" cy="118" rx="16" ry="10" fill="#FFD700"/><ellipse cx="122" cy="116" rx="13" ry="8" fill="#FFE44D"/>
+    <ellipse cx="95" cy="135" rx="14" ry="9" fill="#FFD700" opacity="0.7"/><ellipse cx="140" cy="132" rx="12" ry="7" fill="#FFD700" opacity="0.6"/>
+    <ellipse cx="60" cy="140" rx="11" ry="7" fill="#FFD700" opacity="0.55"/>
+    <ellipse cx="80" cy="125" rx="20" ry="5" fill="#2A1A30" opacity="0.4"/>
+    <ellipse cx="130" cy="120" rx="18" ry="4" fill="#2A1A30" opacity="0.35"/>
+    <ellipse cx="100" cy="148" rx="50" ry="8" fill="#2A1A30" opacity="0.25"/>
+    <circle cx="65" cy="105" r="3" fill="#90C695" opacity="0.4"/><circle cx="150" cy="108" r="2.5" fill="#90C695" opacity="0.35"/>
+  </svg>`,
+  '蛋炒饭': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="200" fill="#FFF8E8"/>
+    <ellipse cx="100" cy="128" rx="85" ry="60" fill="#F5EDD8"/><ellipse cx="100" cy="130" rx="78" ry="54" fill="#FFFEF5"/>
+    <ellipse cx="55" cy="100" rx="6" ry="4" fill="#E8D5B0"/><ellipse cx="75" cy="118" rx="5" ry="3.5" fill="#F0E0C0"/>
+    <ellipse cx="90" cy="95" rx="7" ry="4.5" fill="#E8D5B0"/><ellipse cx="110" cy="115" rx="6" ry="4" fill="#F0E0C0"/>
+    <ellipse cx="130" cy="100" rx="5.5" ry="3.5" fill="#E8D5B0"/><ellipse cx="145" cy="120" rx="5" ry="3" fill="#F0E0C0"/>
+    <ellipse cx="50" cy="125" rx="5" ry="3" fill="#E8D5B0"/><ellipse cx="95" cy="135" rx="6.5" ry="4" fill="#F0E0C0"/>
+    <ellipse cx="120" cy="130" rx="5" ry="3.5" fill="#E8D5B0"/><ellipse cx="140" cy="140" rx="5.5" ry="3.5" fill="#F0E0C0"/>
+    <ellipse cx="65" cy="145" rx="5" ry="3" fill="#E8D5B0"/><ellipse cx="85" cy="150" rx="6" ry="3.5" fill="#F0E0C0"/>
+    <ellipse cx="110" cy="148" rx="5" ry="3" fill="#E8D5B0"/><ellipse cx="150" cy="148" rx="5" ry="3" fill="#F0E0C0"/>
+    <ellipse cx="70" cy="108" rx="16" ry="10" fill="#FFD700"/><ellipse cx="73" cy="106" rx="13" ry="8" fill="#FFE44D"/>
+    <ellipse cx="135" cy="112" rx="14" ry="9" fill="#FFD700"/><ellipse cx="137" cy="110" rx="11" ry="7" fill="#FFE44D"/>
+    <ellipse cx="100" cy="120" rx="15" ry="9" fill="#FFD700" opacity="0.6"/>
+    <circle cx="60" cy="135" r="2.5" fill="#E8453C" opacity="0.3"/><circle cx="130" cy="145" r="2" fill="#E8453C" opacity="0.25"/>
+  </svg>`,
+  '凉拌黄瓜': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="200" fill="#F5FFF0"/>
+    <ellipse cx="100" cy="130" rx="82" ry="58" fill="#F0F8E8"/>
+    <ellipse cx="50" cy="90" rx="18" ry="12" rx="18" transform="rotate(-25 50 90)" fill="#5A9D4A"/>
+    <ellipse cx="52" cy="88" rx="16" ry="10" transform="rotate(-25 52 88)" fill="#7AB85A"/>
+    <circle cx="45" cy="85" r="2" fill="#90C878"/><circle cx="55" cy="88" r="2" fill="#90C878"/><circle cx="48" cy="92" r="1.8" fill="#90C878"/>
+    <ellipse cx="80" cy="105" rx="18" ry="12" transform="rotate(15 80 105)" fill="#5A9D4A"/>
+    <ellipse cx="82" cy="103" rx="16" ry="10" transform="rotate(15 82 103)" fill="#7AB85A"/>
+    <circle cx="74" cy="100" r="2" fill="#90C878"/><circle cx="86" cy="102" r="2" fill="#90C878"/>
+    <ellipse cx="110" cy="100" rx="18" ry="12" transform="rotate(-15 110 100)" fill="#5A9D4A"/>
+    <ellipse cx="112" cy="98" rx="16" ry="10" transform="rotate(-15 112 98)" fill="#7AB85A"/>
+    <circle cx="104" cy="95" r="2" fill="#90C878"/><circle cx="116" cy="97" r="2" fill="#90C878"/>
+    <ellipse cx="140" cy="110" rx="18" ry="12" transform="rotate(30 140 110)" fill="#5A9D4A"/>
+    <ellipse cx="142" cy="108" rx="16" ry="10" transform="rotate(30 142 108)" fill="#7AB85A"/>
+    <ellipse cx="120" cy="130" rx="17" ry="11" transform="rotate(-10 120 130)" fill="#5A9D4A"/>
+    <ellipse cx="122" cy="128" rx="15" ry="9" transform="rotate(-10 122 128)" fill="#7AB85A"/>
+    <ellipse cx="65" cy="140" rx="18" ry="11" transform="rotate(20 65 140)" fill="#5A9D4A"/>
+    <ellipse cx="67" cy="138" rx="16" ry="9" transform="rotate(20 67 138)" fill="#7AB85A"/>
+    <ellipse cx="150" cy="140" rx="17" ry="11" transform="rotate(-30 150 140)" fill="#5A9D4A"/>
+    <ellipse cx="152" cy="138" rx="15" ry="9" transform="rotate(-30 152 138)" fill="#7AB85A"/>
+    <circle cx="100" cy="120" r="3" fill="#E8453C" opacity="0.5"/><circle cx="70" cy="115" r="2.5" fill="#E8453C" opacity="0.4"/>
+  </svg>`,
+  '红烧排骨': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="200" height="200" fill="#3D1C02"/>
+    <ellipse cx="100" cy="125" rx="88" ry="62" fill="#2A1000"/><ellipse cx="100" cy="128" rx="80" ry="55" fill="#5C2D10"/>
+    <rect x="30" y="70" width="70" height="22" rx="11" fill="#7A3A15"/><rect x="25" y="74" width="72" height="16" rx="8" fill="#8B4513"/>
+    <rect x="35" y="78" width="63" height="12" rx="6" fill="#A0522D"/>
+    <circle cx="40" cy="80" r="4" fill="#C4713B" opacity="0.6"/><circle cx="55" cy="79" r="5" fill="#C4713B" opacity="0.5"/>
+    <circle cx="70" cy="81" r="4" fill="#C4713B" opacity="0.55"/>
+    <rect x="85" y="95" width="60" height="20" rx="10" fill="#7A3A15"/><rect x="82" y="99" width="62" height="14" rx="7" fill="#8B4513"/>
+    <rect x="90" y="103" width="55" height="10" rx="5" fill="#A0522D"/>
+    <circle cx="100" cy="104" r="4" fill="#C4713B" opacity="0.5"/><circle cx="120" cy="105" r="4" fill="#C4713B" opacity="0.45"/>
+    <rect x="110" y="120" width="58" height="20" rx="10" fill="#7A3A15"/><rect x="108" y="124" width="60" height="14" rx="7" fill="#8B4513"/>
+    <rect x="50" y="118" width="55" height="18" rx="9" fill="#6B2F10"/>
+    <rect x="55" y="122" width="52" height="12" rx="6" fill="#7A3A15"/>
+    <rect x="40" y="140" width="65" height="18" rx="9" fill="#6B2F10"/>
+    <rect x="45" y="144" width="60" height="12" rx="6" fill="#7A3A15"/>
+    <circle cx="145" cy="130" r="3" fill="#FFD700" opacity="0.2"/><circle cx="60" cy="148" r="3.5" fill="#FFD700" opacity="0.18"/>
+  </svg>`
+};
+
+// Default SVG for user-created recipes (can be customized per category)
+function getDefaultFoodSVG(category) {
+  const svgs = {
+    '素菜': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#F0F8E8"/><circle cx="100" cy="100" r="50" fill="#7AB85A" opacity="0.5"/><circle cx="70" cy="80" r="20" fill="#5A9D4A" opacity="0.6"/><circle cx="130" cy="90" r="22" fill="#5A9D4A" opacity="0.5"/><circle cx="100" cy="130" r="24" fill="#90C878" opacity="0.4"/></svg>`,
+    '荤菜': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#F5E6D0"/><ellipse cx="100" cy="110" rx="50" ry="35" fill="#C48860" opacity="0.5"/><ellipse cx="75" cy="130" rx="40" ry="25" fill="#B07050" opacity="0.4"/><ellipse cx="130" cy="125" rx="38" ry="28" fill="#B07050" opacity="0.45"/></svg>`,
+    '汤': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#FFF8EE"/><ellipse cx="100" cy="120" rx="65" ry="40" fill="#F5ECD7"/><ellipse cx="100" cy="118" rx="55" ry="30" fill="#FFFDF5"/><ellipse cx="85" cy="105" r="8" fill="#FFD700" opacity="0.5"/><ellipse cx="115" cy="110" r="7" fill="#FFD700" opacity="0.45"/></svg>`,
+    '主食': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#FFF8E0"/><ellipse cx="100" cy="115" rx="60" ry="42" fill="#F5EDD0"/><ellipse cx="70" cy="110" r="12" fill="#E8D5A8" opacity="0.5"/><ellipse cx="120" cy="105" r="14" fill="#E8D5A8" opacity="0.45"/><ellipse cx="95" cy="130" r="11" fill="#E8D5A8" opacity="0.4"/></svg>`,
+    '凉菜': `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><rect width="200" height="200" fill="#F5FFF0"/><ellipse cx="100" cy="120" rx="58" ry="38" fill="#E8F5E0"/><ellipse cx="65" cy="105" rx="16" ry="10" fill="#7AB85A" opacity="0.5"/><ellipse cx="110" cy="100" rx="18" ry="11" fill="#90C878" opacity="0.45"/><ellipse cx="90" cy="135" rx="15" ry="9" fill="#7AB85A" opacity="0.4"/></svg>`
+  };
+  return svgs[category] || svgs['素菜'];
+}
+
+// ====== Data Store ======
+const STORAGE_KEY = 'menu_app_recipes';
+const MENU_KEY = 'menu_app_today_menu';
+
+function loadRecipes() {
+  try {
+    const data = localStorage.getItem(STORAGE_KEY);
+    return data ? JSON.parse(data) : [];
+  } catch (e) { return []; }
+}
+
+function saveRecipes(recipes) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(recipes));
+}
+
+function loadMenu() {
+  try {
+    const data = localStorage.getItem(MENU_KEY);
+    return data ? JSON.parse(data) : [];
+  } catch (e) { return []; }
+}
+
+function saveMenu(menuIds) {
+  localStorage.setItem(MENU_KEY, JSON.stringify(menuIds));
+}
+
+// ====== Global State ======
+let recipes = loadRecipes();
+let todayMenuIds = loadMenu();
+let currentTab = 'recipes';
+
+// ====== Preset Recipes ======
+const PRESET_RECIPES = [
+  { name:'番茄炒蛋', category:'素菜', difficulty:'⭐', ingredients:'番茄 2个\n鸡蛋 3个\n葱花 适量\n盐 少许\n糖 少许', steps:'1. 番茄切块，鸡蛋打散加少许盐\n2. 热油炒鸡蛋至凝固盛出\n3. 炒番茄出汁后倒入鸡蛋翻炒\n4. 加盐、糖调味，撒葱花出锅' },
+  { name:'可乐鸡翅', category:'荤菜', difficulty:'⭐⭐', ingredients:'鸡翅中 10个\n可乐 1罐\n生抽 2勺\n老抽 1勺\n姜片 适量', steps:'1. 鸡翅洗净划两刀，焯水去血沫\n2. 热油煎鸡翅至两面金黄\n3. 倒入可乐、生抽、老抽、姜片\n4. 大火烧开转小火收汁即可' },
+  { name:'红烧肉', category:'荤菜', difficulty:'⭐⭐⭐', ingredients:'五花肉 500g\n冰糖 20g\n生抽 2勺\n老抽 1勺\n料酒 1勺\n八角 2个', steps:'1. 五花肉切块焯水捞出\n2. 小火炒冰糖至焦糖色\n3. 下肉块翻炒上色\n4. 加调料和热水，小火炖40分钟收汁' },
+  { name:'酸辣土豆丝', category:'素菜', difficulty:'⭐', ingredients:'土豆 2个\n干辣椒 5个\n花椒 少许\n醋 2勺\n盐 适量', steps:'1. 土豆去皮切细丝泡水去淀粉\n2. 热油爆香花椒干辣椒\n3. 下土豆丝大火快炒\n4. 加醋和盐翻炒均匀出锅' },
+  { name:'麻婆豆腐', category:'素菜', difficulty:'⭐⭐', ingredients:'嫩豆腐 1块\n肉末 100g\n豆瓣酱 1勺\n花椒 适量\n葱花 适量', steps:'1. 豆腐切块焯水备用\n2. 炒肉末至变色加豆瓣酱\n3. 加水和豆腐小火烧5分钟\n4. 勾芡，撒花椒粉和葱花' },
+  { name:'糖醋里脊', category:'荤菜', difficulty:'⭐⭐⭐', ingredients:'里脊肉 300g\n番茄酱 2勺\n白糖 2勺\n醋 2勺\n淀粉 适量\n鸡蛋 1个', steps:'1. 里脊切条加蛋液淀粉腌制\n2. 六成油温炸至金黄捞出\n3. 调糖醋汁：番茄酱+糖+醋+水\n4. 汁煮浓稠后下肉条翻匀' },
+  { name:'鱼香肉丝', category:'荤菜', difficulty:'⭐⭐', ingredients:'猪里脊 200g\n木耳 适量\n胡萝卜 半根\n青椒 1个\n豆瓣酱 1勺\n醋 1勺', steps:'1. 肉切丝腌制，蔬菜切丝\n2. 热油滑炒肉丝至变色盛出\n3. 炒豆瓣酱出红油，下蔬菜\n4. 回锅肉丝，加调料翻匀出锅' },
+  { name:'蒜蓉西兰花', category:'素菜', difficulty:'⭐', ingredients:'西兰花 1颗\n大蒜 5瓣\n盐 适量\n蚝油 1勺', steps:'1. 西兰花掰小朵焯水\n2. 蒜切末，油锅爆香\n3. 下西兰花翻炒\n4. 加蚝油和盐调味出锅' },
+  { name:'紫菜蛋花汤', category:'汤', difficulty:'⭐', ingredients:'紫菜 1片\n鸡蛋 2个\n虾皮 少许\n香油 几滴\n葱花 适量', steps:'1. 紫菜撕碎，鸡蛋打散\n2. 水烧开下紫菜和虾皮\n3. 淋入蛋液搅拌成蛋花\n4. 加盐，点香油，撒葱花' },
+  { name:'蛋炒饭', category:'主食', difficulty:'⭐', ingredients:'隔夜米饭 2碗\n鸡蛋 2个\n葱花 适量\n盐 适量\n生抽 少许', steps:'1. 鸡蛋打散，葱切花\n2. 热油炒鸡蛋碎盛出\n3. 炒米饭至粒粒分明\n4. 加鸡蛋、调料、葱花翻炒' },
+  { name:'凉拌黄瓜', category:'凉菜', difficulty:'⭐', ingredients:'黄瓜 2根\n大蒜 3瓣\n醋 2勺\n生抽 1勺\n辣椒油 1勺\n芝麻 少许', steps:'1. 黄瓜拍碎切段\n2. 蒜切末，调汁：醋+生抽+辣椒油+蒜\n3. 浇汁拌匀\n4. 撒芝麻即可' },
+  { name:'红烧排骨', category:'荤菜', difficulty:'⭐⭐⭐', ingredients:'排骨 500g\n冰糖 15g\n生抽 2勺\n老抽 1勺\n料酒 1勺\n姜 3片\n八角 1个', steps:'1. 排骨焯水去血沫\n2. 小火炒冰糖至焦糖色\n3. 下排骨上色，加调料炒香\n4. 加热水炖30分钟，大火收汁' }
+];
+
+// ====== Initialize ======
+function init() {
+  // Check if first visit
+  if (recipes.length === 0) {
+    document.getElementById('quickImportSection').style.display = 'block';
+  }
+
+  // Check URL for shared menu
+  checkSharedMenu();
+
+  // Render current page
+  switchTab(currentTab);
+}
+
+// ====== Import Preset Recipes ======
+function importPresetRecipes() {
+  const existingNames = new Set(recipes.map(r => r.name));
+  let added = 0;
+  PRESET_RECIPES.forEach(preset => {
+    if (!existingNames.has(preset.name)) {
+      recipes.push({
+        id: generateId(),
+        ...preset,
+        createdAt: Date.now()
+      });
+      added++;
+    }
+  });
+  saveRecipes(recipes);
+  document.getElementById('quickImportSection').style.display = 'none';
+  showToast(`✅ 已导入 ${added} 道预设菜谱`);
+  renderRecipes();
+  renderMenuPage();
+  renderRandomFilters();
+}
+
+function generateId() {
+  return 'r_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+}
+
+// ====== Toast ======
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2000);
+}
+
+// ====== Tab Switching ======
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+
+  const pageMap = { recipes: 'page-recipes', random: 'page-random', menu: 'page-menu' };
+  const pageEl = document.getElementById(pageMap[tab]);
+  if (pageEl) pageEl.classList.add('active');
+
+  document.querySelector(`.tab-item[data-tab="${tab}"]`)?.classList.add('active');
+
+  // Show/hide FAB
+  const fab = document.getElementById('fabAdd');
+  fab.style.display = (tab === 'recipes') ? 'flex' : 'none';
+
+  // Render content
+  if (tab === 'recipes') renderRecipes();
+  if (tab === 'random') { renderRandomFilters(); document.getElementById('randomResult').innerHTML = ''; document.getElementById('randomActions').style.display = 'none'; }
+  if (tab === 'menu') renderMenuPage();
+
+  // If on share page, hide tabs
+  document.getElementById('tabBar').style.display = 'flex';
+  document.getElementById('appContainer').classList.remove('share-view');
+}
+
+// ====== Render Recipes ======
+function renderRecipes() {
+  const container = document.getElementById('recipeList');
+  const empty = document.getElementById('recipeEmpty');
+  const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+  const filterCat = document.getElementById('filterCategory').value;
+
+  let filtered = recipes;
+  if (searchTerm) {
+    filtered = filtered.filter(r => r.name.toLowerCase().includes(searchTerm) || r.ingredients.toLowerCase().includes(searchTerm));
+  }
+  if (filterCat !== '全部') {
+    filtered = filtered.filter(r => r.category === filterCat);
+  }
+
+  if (filtered.length === 0) {
+    container.innerHTML = '';
+    empty.style.display = 'block';
+    if (recipes.length === 0) {
+      document.getElementById('quickImportSection').style.display = 'block';
+    } else {
+      document.getElementById('quickImportSection').style.display = 'none';
+    }
+  } else {
+    empty.style.display = 'none';
+    document.getElementById('quickImportSection').style.display = 'none';
+    container.innerHTML = filtered.map(r => {
+      const svgContent = FOOD_SVGS[r.name] || getDefaultFoodSVG(r.category);
+      const imgHtml = `<div class="card-img">${svgContent}</div>`;
+      return `
+      <div class="card recipe-card" onclick="openEditRecipeModal('${r.id}')">
+        ${imgHtml}
+        <span class="cat-tag cat-${r.category}">${r.category}</span>
+        <span class="diff-badge">${r.difficulty}</span>
+        <div class="card-body">
+          <div class="card-title">${escapeHtml(r.name)}</div>
+          <div class="card-meta">
+            <span>🥬 ${r.ingredients.split('\n').length} 种食材</span>
+          </div>
+          <div class="card-ingredients">${escapeHtml(r.ingredients.replace(/\n/g, ' · '))}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ====== Recipe CRUD ======
+function openAddRecipeModal() {
+  document.getElementById('modalTitle').textContent = '添加菜谱';
+  document.getElementById('editRecipeId').value = '';
+  document.getElementById('recipeName').value = '';
+  document.getElementById('recipeCategory').value = '素菜';
+  document.getElementById('recipeDifficulty').value = '⭐';
+  document.getElementById('recipeIngredients').value = '';
+  document.getElementById('recipeSteps').value = '';
+  document.getElementById('modalDeleteBtn').style.display = 'none';
+  document.getElementById('recipeModal').style.display = 'flex';
+}
+
+function openEditRecipeModal(id) {
+  const r = recipes.find(r => r.id === id);
+  if (!r) return;
+  document.getElementById('modalTitle').textContent = '编辑菜谱';
+  document.getElementById('editRecipeId').value = r.id;
+  document.getElementById('recipeName').value = r.name;
+  document.getElementById('recipeCategory').value = r.category;
+  document.getElementById('recipeDifficulty').value = r.difficulty;
+  document.getElementById('recipeIngredients').value = r.ingredients;
+  document.getElementById('recipeSteps').value = r.steps || '';
+  document.getElementById('modalDeleteBtn').style.display = 'block';
+  document.getElementById('recipeModal').style.display = 'flex';
+}
+
+function closeModal() {
+  document.getElementById('recipeModal').style.display = 'none';
+}
+
+function saveRecipe() {
+  const id = document.getElementById('editRecipeId').value;
+  const name = document.getElementById('recipeName').value.trim();
+  const category = document.getElementById('recipeCategory').value;
+  const difficulty = document.getElementById('recipeDifficulty').value;
+  const ingredients = document.getElementById('recipeIngredients').value.trim();
+  const steps = document.getElementById('recipeSteps').value.trim();
+
+  if (!name) { showToast('⚠️ 请输入菜名'); return; }
+  if (!ingredients) { showToast('⚠️ 请输入食材清单'); return; }
+
+  if (id) {
+    // Edit existing
+    const idx = recipes.findIndex(r => r.id === id);
+    if (idx >= 0) {
+      recipes[idx] = { ...recipes[idx], name, category, difficulty, ingredients, steps };
+    }
+  } else {
+    // Add new
+    recipes.push({ id: generateId(), name, category, difficulty, ingredients, steps, createdAt: Date.now() });
+  }
+
+  saveRecipes(recipes);
+  closeModal();
+  renderRecipes();
+  renderMenuPage();
+  renderRandomFilters();
+  showToast(id ? '✅ 菜谱已更新' : '✅ 菜谱已添加');
+}
+
+function deleteRecipeFromModal() {
+  const id = document.getElementById('editRecipeId').value;
+  if (!id) return;
+  if (!confirm('确定要删除这道菜谱吗？')) return;
+  recipes = recipes.filter(r => r.id !== id);
+  // Also remove from menu
+  todayMenuIds = todayMenuIds.filter(mid => mid !== id);
+  saveRecipes(recipes);
+  saveMenu(todayMenuIds);
+  closeModal();
+  renderRecipes();
+  renderMenuPage();
+  renderRandomFilters();
+  showToast('🗑 菜谱已删除');
+}
+
+// ====== Random Picker ======
+function renderRandomFilters() {
+  const container = document.getElementById('randomFilters');
+  const categories = ['全部', '素菜', '荤菜', '汤', '主食', '凉菜'];
+  // Get the active filter (stored on container)
+  const activeFilter = container.dataset.active || '全部';
+  container.innerHTML = categories.map(cat =>
+    `<span class="filter-chip${cat === activeFilter ? ' active' : ''}" data-cat="${cat}" onclick="setRandomFilter('${cat}')">${cat === '全部' ? '🎯 全部' : cat}</span>`
+  ).join('');
+  container.dataset.active = activeFilter;
+}
+
+function setRandomFilter(cat) {
+  document.getElementById('randomFilters').dataset.active = cat;
+  renderRandomFilters();
+  document.getElementById('randomResult').innerHTML = '';
+  document.getElementById('randomActions').style.display = 'none';
+}
+
+function randomPick() {
+  const filterCat = document.getElementById('randomFilters').dataset.active || '全部';
+  let pool = filterCat === '全部' ? [...recipes] : recipes.filter(r => r.category === filterCat);
+
+  if (pool.length === 0) {
+    showToast('⚠️ 没有符合条件的菜谱');
+    return;
+  }
+
+  // Shuffle and pick up to 3
+  const shuffled = pool.sort(() => Math.random() - 0.5);
+  const picked = shuffled.slice(0, Math.min(3, shuffled.length));
+
+  const resultEl = document.getElementById('randomResult');
+  resultEl.innerHTML = picked.map(r => {
+    const svgContent = FOOD_SVGS[r.name] || getDefaultFoodSVG(r.category);
+    return `
+    <div class="card recipe-card" style="cursor:default">
+      <div class="card-img">${svgContent}</div>
+      <span class="cat-tag cat-${r.category}">${r.category}</span>
+      <span class="diff-badge">${r.difficulty}</span>
+      <div class="card-body">
+        <div class="card-title">${escapeHtml(r.name)}</div>
+        <div class="card-meta">🥬 ${r.ingredients.split('\n').length} 种食材</div>
+        <div class="card-ingredients">${escapeHtml(r.ingredients.replace(/\n/g, ' · '))}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('randomActions').style.display = 'flex';
+  // Store picked IDs for "add all to menu" action
+  resultEl.dataset.pickedIds = picked.map(r => r.id).join(',');
+}
+
+function addAllRandomToMenu() {
+  const resultEl = document.getElementById('randomResult');
+  const idsStr = resultEl.dataset.pickedIds || '';
+  if (!idsStr) return;
+  const ids = idsStr.split(',');
+  ids.forEach(id => {
+    if (!todayMenuIds.includes(id)) {
+      todayMenuIds.push(id);
+    }
+  });
+  saveMenu(todayMenuIds);
+  renderMenuPage();
+  switchTab('menu');
+  showToast('✅ 已加入今日菜单');
+}
+
+// ====== Today's Menu ======
+function renderMenuPage() {
+  renderMenuCheckList();
+  renderSelectedMenu();
+  renderShoppingList();
+}
+
+function renderMenuCheckList() {
+  const container = document.getElementById('menuCheckList');
+  const empty = document.getElementById('menuCheckEmpty');
+
+  if (recipes.length === 0) {
+    container.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    container.innerHTML = recipes.map(r => `
+      <label class="check-recipe">
+        <input type="checkbox" value="${r.id}" ${todayMenuIds.includes(r.id) ? 'checked' : ''} onchange="toggleMenuItem('${r.id}', this.checked)">
+        <div class="info">
+          <div class="name">${escapeHtml(r.name)}</div>
+          <div class="meta">${r.category} · ${r.difficulty}</div>
+        </div>
+        <span class="cat-tag cat-${r.category}" style="position:static;font-size:0.6rem;">${r.category}</span>
+      </label>
+    `).join('');
+  }
+}
+
+function toggleMenuItem(id, checked) {
+  if (checked) {
+    if (!todayMenuIds.includes(id)) todayMenuIds.push(id);
+  } else {
+    todayMenuIds = todayMenuIds.filter(mid => mid !== id);
+  }
+  saveMenu(todayMenuIds);
+  renderSelectedMenu();
+  renderShoppingList();
+}
+
+function renderSelectedMenu() {
+  const section = document.getElementById('menuSelectedSection');
+  const container = document.getElementById('menuSelectedList');
+  const countEl = document.getElementById('menuCount');
+  const actions = document.getElementById('menuActions');
+  const shopSection = document.getElementById('shoppingListSection');
+
+  const selected = recipes.filter(r => todayMenuIds.includes(r.id));
+
+  if (selected.length === 0) {
+    section.style.display = 'none';
+    shopSection.style.display = 'none';
+    actions.style.display = 'none';
+  } else {
+    section.style.display = 'block';
+    actions.style.display = 'flex';
+    shopSection.style.display = 'block';
+    countEl.textContent = selected.length;
+
+    container.innerHTML = selected.map(r => {
+      const svgContent = FOOD_SVGS[r.name] || getDefaultFoodSVG(r.category);
+      return `
+      <div class="menu-recipe-item">
+        <div style="width:40px;height:40px;border-radius:8px;overflow:hidden;flex-shrink:0">${svgContent}</div>
+        <span style="flex:1;font-weight:500;font-size:0.88rem">${escapeHtml(r.name)}</span>
+        <span class="cat-tag cat-${r.category}" style="position:static;font-size:0.6rem;">${r.category}</span>
+        <button class="remove-btn" onclick="removeFromMenu('${r.id}')">✕</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+function removeFromMenu(id) {
+  todayMenuIds = todayMenuIds.filter(mid => mid !== id);
+  saveMenu(todayMenuIds);
+  renderMenuPage();
+}
+
+function clearMenu() {
+  if (!confirm('确定清空今日菜单吗？')) return;
+  todayMenuIds = [];
+  saveMenu(todayMenuIds);
+  renderMenuPage();
+  showToast('🗑 菜单已清空');
+}
+
+// ====== Shopping List ======
+function renderShoppingList() {
+  const container = document.getElementById('shoppingList');
+  const selected = recipes.filter(r => todayMenuIds.includes(r.id));
+
+  if (selected.length === 0) {
+    container.innerHTML = '<p style="color:#b8a594;text-align:center;padding:12px;">选择菜品后自动生成购物清单</p>';
+    return;
+  }
+
+  // Aggregate ingredients
+  const ingredientMap = new Map(); // name -> { quantity, dishes }
+  selected.forEach(r => {
+    r.ingredients.split('\n').forEach(line => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      // Try to parse "name quantity"
+      const match = trimmed.match(/^(.+?)\s+(\d+.*|少许|适量|几滴|少许)$/);
+      if (match) {
+        const ingName = match[1].trim();
+        const qty = match[2].trim();
+        if (ingredientMap.has(ingName)) {
+          const existing = ingredientMap.get(ingName);
+          if (!existing.dishes.includes(r.name)) {
+            existing.dishes.push(r.name);
+          }
+          // Merge quantities heuristically
+          if (!isNaN(parseFloat(qty)) && !isNaN(parseFloat(existing.qty))) {
+            existing.qty = (parseFloat(existing.qty) + parseFloat(qty)).toString();
+          }
+        } else {
+          ingredientMap.set(ingName, { qty, dishes: [r.name] });
+        }
+      } else {
+        // Can't parse, add as-is
+        if (!ingredientMap.has(trimmed)) {
+          ingredientMap.set(trimmed, { qty: '', dishes: [r.name] });
+        } else {
+          const existing = ingredientMap.get(trimmed);
+          if (!existing.dishes.includes(r.name)) existing.dishes.push(r.name);
+        }
+      }
+    });
+  });
+
+  const items = Array.from(ingredientMap.entries());
+  if (items.length === 0) {
+    container.innerHTML = '<p style="color:#b8a594;text-align:center;padding:12px;">暂无食材数据</p>';
+    return;
+  }
+
+  container.innerHTML = items.map(([name, info]) => `
+    <div class="shopping-item">
+      <input type="checkbox" id="ing_${escapeHtml(name)}">
+      <label for="ing_${escapeHtml(name)}" style="flex:1;cursor:pointer">${escapeHtml(name)}</label>
+      ${info.qty ? `<span class="qty">${escapeHtml(info.qty)}</span>` : ''}
+    </div>
+  `).join('');
+}
+
+// ====== Share Functionality ======
+function generateShareLink() {
+  const selected = recipes.filter(r => todayMenuIds.includes(r.id));
+  if (selected.length === 0) {
+    showToast('⚠️ 请先选择菜品');
+    return;
+  }
+
+  // Create share data
+  const shareData = {
+    v: 1,
+    date: new Date().toLocaleDateString('zh-CN'),
+    dishes: selected.map(r => ({
+      name: r.name,
+      category: r.category,
+      difficulty: r.difficulty,
+      ingredients: r.ingredients
+    }))
+  };
+
+  // Encode as base64
+  const jsonStr = JSON.stringify(shareData);
+  const base64 = btoa(unescape(encodeURIComponent(jsonStr)));
+
+  // Build URL
+  const url = new URL(window.location.href);
+  url.hash = 'share=' + base64;
+  const shareUrl = url.toString();
+
+  // Try native share first
+  if (navigator.share) {
+    navigator.share({
+      title: '今日菜单',
+      text: `🍳 来看看我今天的菜单！${selected.length}道菜`,
+      url: shareUrl
+    }).catch(() => {
+      copyToClipboard(shareUrl);
+    });
+  } else {
+    copyToClipboard(shareUrl);
+  }
+}
+
+function copyToClipboard(text) {
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('📋 分享链接已复制！');
+    }).catch(() => {
+      showShareDialog(text);
+    });
+  } else {
+    showShareDialog(text);
+  }
+}
+
+function showShareDialog(url) {
+  const shareText = document.getElementById('shareImportText');
+  shareText.value = url;
+  document.getElementById('shareImportModal').querySelector('h2').textContent = '🔗 分享链接';
+  document.getElementById('shareImportModal').style.display = 'flex';
+  // Change buttons
+  const actions = document.getElementById('shareImportModal').querySelector('.modal-actions');
+  actions.innerHTML = `
+    <button class="btn btn-outline" onclick="closeShareImport()">关闭</button>
+    <button class="btn btn-primary" onclick="copyShareUrl()">📋 复制链接</button>
+  `;
+  window._shareUrl = url;
+}
+
+function copyShareUrl() {
+  if (window._shareUrl) {
+    copyToClipboard(window._shareUrl);
+    closeShareImport();
+  }
+}
+
+function showShareImportDialog() {
+  document.getElementById('shareImportModal').querySelector('h2').textContent = '📥 导入分享菜单';
+  document.getElementById('shareImportText').value = '';
+  document.getElementById('shareImportModal').querySelector('.modal-actions').innerHTML = `
+    <button class="btn btn-outline" onclick="closeShareImport()">取消</button>
+    <button class="btn btn-primary" onclick="importSharedMenu()">📥 导入查看</button>
+  `;
+  document.getElementById('shareImportModal').style.display = 'flex';
+}
+
+function closeShareImport() {
+  document.getElementById('shareImportModal').style.display = 'none';
+  window._shareUrl = null;
+}
+
+// ====== Check URL for shared menu on load ======
+function checkSharedMenu() {
+  const hash = window.location.hash;
+  if (!hash || !hash.startsWith('#share=')) return;
+
+  try {
+    const base64 = hash.replace('#share=', '');
+    const jsonStr = decodeURIComponent(escape(atob(base64)));
+    const shareData = JSON.parse(jsonStr);
+
+    if (shareData && shareData.dishes && shareData.dishes.length > 0) {
+      renderShareView(shareData);
+    }
+  } catch (e) {
+    console.error('Failed to parse shared menu:', e);
+  }
+}
+
+// Handle hash changes
+window.addEventListener('hashchange', () => {
+  checkSharedMenu();
+});
+
+function importSharedMenu() {
+  const text = document.getElementById('shareImportText').value.trim();
+  if (!text) { showToast('⚠️ 请粘贴分享链接或编码'); return; }
+
+  let base64 = text;
+
+  // Try to extract from URL
+  const urlMatch = text.match(/#share=(.+)$/);
+  if (urlMatch) {
+    base64 = urlMatch[1];
+  }
+
+  try {
+    const jsonStr = decodeURIComponent(escape(atob(base64)));
+    const shareData = JSON.parse(jsonStr);
+
+    if (shareData && shareData.dishes) {
+      closeShareImport();
+      renderShareView(shareData);
+
+      // Also offer to import recipes
+      setTimeout(() => {
+        const importedCount = importSharedRecipes(shareData);
+        if (importedCount > 0) {
+          showToast(`✅ 已导入 ${importedCount} 道新菜谱到菜谱库`);
+        }
+        renderRecipes();
+        renderMenuPage();
+        renderRandomFilters();
+      }, 500);
+    } else {
+      showToast('⚠️ 无效的分享数据');
+    }
+  } catch (e) {
+    showToast('⚠️ 无法解析分享数据，请检查编码');
+  }
+}
+
+function importSharedRecipes(shareData) {
+  let added = 0;
+  const existingNames = new Set(recipes.map(r => r.name));
+  shareData.dishes.forEach(dish => {
+    if (!existingNames.has(dish.name)) {
+      recipes.push({
+        id: generateId(),
+        name: dish.name,
+        category: dish.category,
+        difficulty: dish.difficulty,
+        ingredients: dish.ingredients,
+        steps: '',
+        createdAt: Date.now()
+      });
+      existingNames.add(dish.name);
+      added++;
+    }
+  });
+  if (added > 0) {
+    saveRecipes(recipes);
+  }
+  return added;
+}
+
+// ====== Render Share View ======
+function renderShareView(shareData) {
+  // Switch to share page
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-share').classList.add('active');
+  document.getElementById('page-share').style.display = 'block';
+
+  // Hide tab bar
+  document.getElementById('tabBar').style.display = 'none';
+  document.getElementById('fabAdd').style.display = 'none';
+  document.getElementById('appContainer').classList.add('share-view');
+
+  const card = document.getElementById('shareCard');
+  const dishHtml = shareData.dishes.map(d => {
+    const svgContent = FOOD_SVGS[d.name] || getDefaultFoodSVG(d.category);
+    return `
+    <div class="share-dish">
+      <div class="dish-img">${svgContent}</div>
+      <div class="dish-info">
+        <div class="dish-name">${escapeHtml(d.name)}</div>
+        <div class="dish-cat">${d.category} · ${d.difficulty}</div>
+      </div>
+      <span class="cat-tag cat-${d.category}" style="position:static">${d.category}</span>
+    </div>`;
+  }).join('');
+
+  card.innerHTML = `
+    <div class="share-title">🍳 今日菜单</div>
+    <div class="share-date">📅 ${shareData.date || '分享菜单'}</div>
+    <div class="share-dish-list">${dishHtml}</div>
+    <div class="share-actions">
+      <button class="btn btn-primary" onclick="importSharedToMenu()">📋 一键导入到我的菜单</button>
+      <button class="btn btn-outline" onclick="backToApp()">🏠 回到主页</button>
+    </div>
+    <div class="share-footer">来自「今日菜单」小程序 · 点击导入即可使用</div>
+  `;
+
+  // Store share data for import button
+  window._sharedData = shareData;
+
+  // Scroll to top
+  window.scrollTo(0, 0);
+}
+
+function importSharedToMenu() {
+  if (!window._sharedData) return;
+  const shareData = window._sharedData;
+
+  // Import recipes first
+  importSharedRecipes(shareData);
+
+  // Add all dishes to today's menu
+  shareData.dishes.forEach(dish => {
+    const found = recipes.find(r => r.name === dish.name);
+    if (found && !todayMenuIds.includes(found.id)) {
+      todayMenuIds.push(found.id);
+    }
+  });
+  saveMenu(todayMenuIds);
+  saveRecipes(recipes);
+  renderRecipes();
+  renderMenuPage();
+  renderRandomFilters();
+  showToast('✅ 菜单已导入！');
+  backToApp();
+}
+
+function backToApp() {
+  document.getElementById('page-share').style.display = '';
+  document.getElementById('tabBar').style.display = 'flex';
+  document.getElementById('appContainer').classList.remove('share-view');
+  // Clear hash
+  if (window.location.hash) {
+    history.replaceState(null, '', window.location.pathname);
+  }
+  switchTab('menu');
+}
+
+// ====== Init ======
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
